@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Super Toñita - Multi-Sucursal Pro</title>
-  
+
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -71,15 +71,14 @@
       };
 
       const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
-      const manifestUrl = URL.createObjectURL(manifestBlob);
       const manifestEl = document.getElementById('manifestLink');
-      if (manifestEl) manifestEl.href = manifestUrl;
+      if (manifestEl) manifestEl.href = URL.createObjectURL(manifestBlob);
     })();
   </script>
-  
+
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script src="https://unpkg.com/@zxing/browser@0.1.5/umd/zxing-browser.min.js"></script>
-  
+
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
     import { getFirestore, collection, getDocs, doc, setDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
@@ -131,7 +130,7 @@
       --success: #10b981;
       --warning: #f59e0b;
       --danger: #ef4444;
-      --bg-app: #f8fafc;
+      --bg-app: #f3f6fa;
       --card-bg: #ffffff;
       --text-main: #0f172a;
       --text-muted: #64748b;
@@ -157,15 +156,143 @@
 
     main { flex: 1; overflow-y: auto; padding: 20px; padding-bottom: 100px; display: flex; flex-direction: column; gap: 20px; }
 
-    .app-screen { display: none; flex-direction: column; gap: 20px; animation: fadeIn 0.25s ease-in-out; }
+    .app-screen { display: none; flex-direction: column; gap: 20px; animation: fadeIn 0.2s ease-in-out; }
     .app-screen.active { display: flex; }
 
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
 
-    .cards-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 14px; }
-    .card { background: var(--card-bg); padding: 18px; border-radius: var(--radius); box-shadow: 0 4px 20px rgba(0,0,0,0.03); border: 1px solid var(--border-color); border-left: 5px solid var(--accent); }
-    .card h3 { font-size: 11px; color: var(--text-muted); text-transform: uppercase; margin-bottom: 8px; font-weight: 700; letter-spacing: 0.5px; }
-    .card .value { font-size: 22px; font-weight: 800; color: var(--primary); letter-spacing: -0.5px; }
+    /* === TARJETAS KPI ESTILO 3D NEUMORPHIC === */
+    .cards-grid.neu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 18px;
+    }
+
+    .neu-kpi-btn {
+      position: relative;
+      text-align: left;
+      cursor: pointer;
+      background: linear-gradient(145deg, #ffffff, #eef2f7);
+      border: 1px solid rgba(255, 255, 255, 0.92);
+      border-radius: 26px;
+      padding: 18px 20px;
+      box-shadow:
+        10px 10px 22px rgba(15, 23, 42, 0.09),
+        -10px -10px 20px rgba(255, 255, 255, 0.96),
+        inset 0 1px 0 rgba(255, 255, 255, 0.85);
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .neu-kpi-btn:hover { transform: translateY(-2px); }
+
+    .neu-kpi-btn:active {
+      transform: translateY(1px) scale(0.99);
+      box-shadow:
+        inset 6px 6px 14px rgba(15, 23, 42, 0.14),
+        inset -6px -6px 14px rgba(255, 255, 255, 0.92);
+    }
+
+    .neu-kpi-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .neu-kpi-btn h3 {
+      font-size: 11px;
+      color: #64748b;
+      text-transform: uppercase;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      margin: 0;
+    }
+
+    .neu-pill-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 14px;
+      background: radial-gradient(circle at 30% 25%, #1e293b, #090d16 75%);
+      display: grid;
+      place-items: center;
+      box-shadow:
+        inset 0 0 0 1px rgba(56, 189, 248, 0.35),
+        0 0 14px rgba(14, 165, 233, 0.22);
+      flex-shrink: 0;
+    }
+
+    .neu-pill-badge.emerald {
+      box-shadow:
+        inset 0 0 0 1px rgba(16, 185, 129, 0.45),
+        0 0 14px rgba(16, 185, 129, 0.22);
+    }
+
+    .neu-pill-badge.amber {
+      box-shadow:
+        inset 0 0 0 1px rgba(56, 189, 248, 0.35),
+        0 0 14px rgba(245, 158, 11, 0.22);
+    }
+
+    .neu-pill-badge svg {
+      width: 18px;
+      height: 18px;
+      stroke: #38bdf8;
+      fill: none;
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      filter: drop-shadow(0 0 6px rgba(56, 189, 248, 0.85));
+    }
+
+    .neu-pill-badge.emerald svg {
+      stroke: #34d399;
+      filter: drop-shadow(0 0 6px rgba(52, 211, 153, 0.85));
+    }
+
+    .neu-pill-badge.amber svg {
+      stroke: #fbbf24;
+      filter: drop-shadow(0 0 6px rgba(251, 191, 36, 0.85));
+    }
+
+    .neu-kpi-btn .value {
+      font-size: 24px;
+      font-weight: 900;
+      color: #0f172a;
+      letter-spacing: -0.6px;
+      line-height: 1.1;
+    }
+
+    .neu-kpi-sub {
+      font-size: 11px;
+      font-weight: 700;
+      color: #64748b;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .neu-kpi-sub span.neon-line {
+      width: 28px;
+      height: 4px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #0ea5e9, #38bdf8);
+      box-shadow: 0 0 8px rgba(56, 189, 248, 0.8);
+    }
+
+    .neu-kpi-btn.ganancia .neu-kpi-sub span.neon-line {
+      background: linear-gradient(90deg, #059669, #34d399);
+      box-shadow: 0 0 8px rgba(52, 211, 153, 0.8);
+    }
+
+    .neu-kpi-btn.tx .neu-kpi-sub span.neon-line {
+      background: linear-gradient(90deg, #d97706, #fbbf24);
+      box-shadow: 0 0 8px rgba(251, 191, 36, 0.8);
+    }
 
     .section-box { background: var(--card-bg); padding: 20px; border-radius: var(--radius); box-shadow: 0 4px 20px rgba(0,0,0,0.03); border: 1px solid var(--border-color); }
     .section-box h2 { font-size: 15px; color: var(--primary); margin-bottom: 16px; border-bottom: 1px solid var(--border-color); padding-bottom: 10px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
@@ -181,15 +308,14 @@
     @media(max-width: 900px) { .grid-2cols { grid-template-columns: 1fr; } }
 
     .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-bottom: 14px; }
-    
+
     .sugerencias-box { position: absolute; background: #fff; border: 1px solid var(--border-color); max-height: 180px; overflow-y: auto; z-index: 100; width: 100%; box-shadow: 0 10px 25px rgba(0,0,0,0.1); border-radius: 10px; display: none; }
     .sugerencia-item { padding: 10px 14px; cursor: pointer; border-bottom: 1px solid #f1f5f9; }
     .sugerencia-item:hover { background: #f8fafc; }
 
     .ticket-receipt-preview { font-family: 'Courier New', Courier, monospace; background: #fdfdfd; border: 1px dashed var(--border-color); padding: 16px; border-radius: 12px; max-height: 400px; overflow-y: auto; font-size: 12px; line-height: 1.5; }
 
-    /* Barra de Navegación Inferior Estilo FinTech con SVG Line Icons */
-    .floating-nav { position: fixed; bottom: 16px; left: 16px; right: 16px; background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(12px); padding: 8px 12px; display: flex; justify-content: space-around; box-shadow: 0 10px 30px rgba(0,0,0,0.12); z-index: 1000; border-radius: 24px; border: 1px solid var(--border-color); max-width: 580px; margin: 0 auto; }
+    .floating-nav { position: fixed; bottom: 16px; left: 16px; right: 16px; background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(12px); padding: 8px 12px; display: flex; justify-content: space-around; box-shadow: 0 10px 30px rgba(0,0,0,0.12); z-index: 1000; border-radius: 24px; border: 1px solid var(--border-color); max-width: 520px; margin: 0 auto; }
     .float-btn { background: transparent; color: var(--text-muted); border: none; padding: 8px 12px; border-radius: 16px; font-weight: 600; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 11px; transition: 0.2s; }
     .float-btn svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: 0.2s; }
     .float-btn.active { color: #fff; background: var(--primary); box-shadow: 0 4px 12px rgba(30,58,95,0.3); }
@@ -202,7 +328,6 @@
 </head>
 <body>
 
-  <!-- MODAL DE ESCÁNER DE CÓDIGO DE BARRAS -->
   <div id="scannerModal">
     <div style="color: #fff; margin-bottom: 12px; font-weight: bold; font-size: 16px;">Apunte al código de barras</div>
     <div id="reader"></div>
@@ -211,14 +336,13 @@
   </div>
 
   <header>
-    <h1>🛒 Super Toñita <span style="font-size: 11px; font-weight: 500; opacity: 0.7;">|</span></h1>
+    <h1> Super Toñita <span style="font-size: 11px; font-weight: 500; opacity: 0.7;"></span></h1>
     <span id="syncStatus">Sincronizado</span>
   </header>
 
-  <!-- BARRA DE SUCURSALES Y SELECTOR DE FECHAS -->
   <div class="selector-bar">
     <label style="font-weight: 700; color: var(--text-muted);">Tienda:</label>
-    <div style="display: flex; gap: 6px;">
+    <div style="display: flex; gap: 6px; flex-wrap: wrap;">
       <button class="branch-btn active" id="btnSucTodas" onclick="cambiarSucursalTab('todas')">🌍 Todas</button>
       <button class="branch-btn" id="btnSucMetapan" onclick="cambiarSucursalTab('metapan')">📍 Metapán</button>
       <button class="branch-btn" id="btnSucLosFuentes" onclick="cambiarSucursalTab('losFuentes')">📍 Los Fuentes</button>
@@ -227,40 +351,68 @@
 
     <div style="margin-left: auto; display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
       <select id="filtroTiempo" onchange="toggleRangoFechas()" style="font-weight: 600;">
-        <option value="hoy">Hoy (Día)</option>
+        <option value="hoy" selected>Hoy (Día)</option>
         <option value="semana">Esta Semana</option>
-        <option value="mes" selected>Este Mes</option>
+        <option value="mes">Este Mes</option>
         <option value="anio">Este Año</option>
         <option value="rango">Rango Personalizado...</option>
       </select>
 
       <div id="divRangoFechas" style="display: none; gap: 4px; align-items: center;">
         <span style="font-size:11px; font-weight:600;">Desde:</span>
-        <input type="date" id="fechaDesde" onchange="actualizarTodo()">
+        <input type="date" id="fechaDesde" onchange="aplicarFiltrosYRenderizar()">
         <span style="font-size:11px; font-weight:600;">Hasta:</span>
-        <input type="date" id="fechaHasta" onchange="actualizarTodo()">
+        <input type="date" id="fechaHasta" onchange="aplicarFiltrosYRenderizar()">
       </div>
 
-      <button class="action-btn" onclick="actualizarTodo()" title="Actualizar Datos">🔄</button>
+      <button class="action-btn" onclick="actualizarTodo(true)" title="Actualizar Datos">🔄</button>
     </div>
   </div>
 
   <main>
-    <!-- PANTALLA 1: REPORTES -->
     <div id="screenReportes" class="app-screen active">
-      <div class="cards-grid">
-        <div class="card">
-          <h3>Ventas Totales</h3>
+      <div class="cards-grid neu-grid">
+        <button type="button" class="neu-kpi-btn" onclick="cambiarPantalla('screenTickets', 'navTic')" title="Ver tickets">
+          <div class="neu-kpi-top">
+            <h3>Ventas Totales</h3>
+            <div class="neu-pill-badge">
+              <svg viewBox="0 0 24 24"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+            </div>
+          </div>
           <div class="value" id="lblTotalVentas">$0.00</div>
-        </div>
-        <div class="card" style="border-left-color: var(--success);">
-          <h3>Ganancia Neta</h3>
-          <div class="value" id="lblTotalGanancia" style="color: var(--success);">$0.00</div>
-        </div>
-        <div class="card" style="border-left-color: var(--warning);">
-          <h3>Transacciones</h3>
+          <div class="neu-kpi-sub">
+            <span>Ver tickets</span>
+            <span class="neon-line"></span>
+          </div>
+        </button>
+
+        <button type="button" class="neu-kpi-btn ganancia" onclick="cambiarPantalla('screenTop', 'navTop')" title="Ver Top 10">
+          <div class="neu-kpi-top">
+            <h3>Ganancia Neta</h3>
+            <div class="neu-pill-badge emerald">
+              <svg viewBox="0 0 24 24"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
+            </div>
+          </div>
+          <div class="value" id="lblTotalGanancia" style="color: #059669;">$0.00</div>
+          <div class="neu-kpi-sub">
+            <span>Top productos</span>
+            <span class="neon-line"></span>
+          </div>
+        </button>
+
+        <button type="button" class="neu-kpi-btn tx" onclick="cambiarPantalla('screenTickets', 'navTic')" title="Ver historial">
+          <div class="neu-kpi-top">
+            <h3>Transacciones</h3>
+            <div class="neu-pill-badge amber">
+              <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 10h10M7 14h6"/></svg>
+            </div>
+          </div>
           <div class="value" id="lblTotalTransacciones">0</div>
-        </div>
+          <div class="neu-kpi-sub">
+            <span>Historial</span>
+            <span class="neon-line"></span>
+          </div>
+        </button>
       </div>
 
       <div class="charts-grid">
@@ -279,10 +431,9 @@
       </div>
     </div>
 
-    <!-- PANTALLA 2: TICKETS -->
     <div id="screenTickets" class="app-screen">
       <div class="section-box">
-        <h2>📜 Historial de Tickets y Recibos</h2>
+        <h2> Historial de Tickets y Recibos</h2>
         <div style="margin-bottom: 14px;">
           <input type="text" id="buscarFolio" placeholder="Buscar por Folio o Cajero..." oninput="filtrarTickets()" style="width: 100%;">
         </div>
@@ -300,7 +451,7 @@
           </div>
 
           <div>
-            <div style="font-weight: 700; margin-bottom: 8px; color: var(--primary);">📄 Recibo Térmico:</div>
+            <div style="font-weight: 700; margin-bottom: 8px; color: var(--primary);"> Recibo Térmico:</div>
             <div id="ticketReceiptViewer" class="ticket-receipt-preview">
               <i style="color: var(--text-muted);">Selecciona un ticket de la lista para ver el comprobante detallado...</i>
             </div>
@@ -309,28 +460,9 @@
       </div>
     </div>
 
-    <!-- PANTALLA 3: CIERRES DE CAJA / ARQUEOS -->
-    <div id="screenCierres" class="app-screen">
-      <div class="section-box">
-        <h2>💵 Auditoría de Cierres de Caja (<span id="lblSucursalCierresLabel">Todas las Sucursales</span>)</h2>
-        <p style="margin-bottom: 12px; color: var(--text-muted); font-size: 11px;"></p>
-        <div style="max-height: 400px; overflow-y: auto;">
-          <table>
-            <thead>
-              <tr><th>Tienda</th><th>Fecha / Hora</th><th>Cajero</th><th>Efectivo Caja</th><th>Venta Sistema</th><th>Diferencia</th></tr>
-            </thead>
-            <tbody id="tablaCierresCaja">
-              <tr><td colspan="6" style="text-align:center;">Cargando cierres de caja...</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </div>
-
-    <!-- PANTALLA 4: TOP 10 PRODUCTOS -->
     <div id="screenTop" class="app-screen">
       <div class="section-box">
-        <h2>🏆 Top 10 Productos (<span id="lblSucursalTopLabel">Todas las Sucursales</span>)</h2>
+        <h2> Top 10 Productos (<span id="lblSucursalTopLabel">Todas las Sucursales</span>)</h2>
         <div style="max-height: 400px; overflow-y: auto;">
           <table>
             <thead>
@@ -344,10 +476,9 @@
       </div>
     </div>
 
-    <!-- PANTALLA 5: ADMINISTRACIÓN DE PRODUCTOS -->
     <div id="screenProductos" class="app-screen">
       <div class="section-box">
-        <h2>📦 Administrar / Crear Producto Nuevo</h2>
+        <h2> Administrar / Crear Producto Nuevo</h2>
         <form onsubmit="guardarProductoSeleccionado(event)">
           <div class="form-grid" style="position: relative;">
             <div style="position: relative;">
@@ -358,7 +489,7 @@
               </div>
               <div id="listaSugerencias" class="sugerencias-box"></div>
             </div>
-            
+
             <div>
               <label style="font-size: 11px; display:block; font-weight:700; margin-bottom:4px;">Código de Barras:</label>
               <input type="text" id="gCodigo" placeholder="Escribe o escanea el código" style="width: 100%;" required>
@@ -394,16 +525,12 @@
     </div>
   </main>
 
-  <!-- BARRA DE NAVEGACIÓN INFERIOR CON ICONOS SVG LINEALES -->
   <nav class="floating-nav">
     <button class="float-btn active" id="navRep" onclick="cambiarPantalla('screenReportes', 'navRep')">
       <svg viewBox="0 0 24 24"><path d="M18 20V10M12 20V4M6 20v-6"/></svg> Reportes
     </button>
     <button class="float-btn" id="navTic" onclick="cambiarPantalla('screenTickets', 'navTic')">
       <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg> Tickets
-    </button>
-    <button class="float-btn" id="navCierres" onclick="cambiarPantalla('screenCierres', 'navCierres')">
-      <svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg> Cierres
     </button>
     <button class="float-btn" id="navTop" onclick="cambiarPantalla('screenTop', 'navTop')">
       <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/></svg> Top 10
@@ -414,10 +541,16 @@
   </nav>
 
   <script>
+    const TTL_VENTAS_MS = 60000;
+    const CACHE_KEY_VENTAS = 'st_multi_ventas_cache_v1';
+
     let sucursalActivaTab = 'todas';
     let cacheVentasGlobal = [];
-    let cacheCierresGlobal = [];
+    let cacheProductosPorSucursal = { metapan: null, losFuentes: null, corinto: null };
     let cacheProductosSucursal = [];
+    let ticketsVisibles = [];
+    let ultimaCargaVentasMs = 0;
+
     let chartBarInstance = null;
     let chartDoughnutInstance = null;
     let streamCamaraActiva = null;
@@ -427,22 +560,28 @@
 
     window.addEventListener('firebase-ready', () => {
       const hoy = new Date();
-      const anio = hoy.getFullYear();
-      const mes = String(hoy.getMonth() + 1).padStart(2, '0');
-      const dia = String(hoy.getDate()).padStart(2, '0');
-      const hoyStr = `${anio}-${mes}-${dia}`;
+      const hoyStr = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, '0')}-${String(hoy.getDate()).padStart(2, '0')}`;
 
       const mesPasado = new Date();
       mesPasado.setDate(hoy.getDate() - 30);
-      const anioP = mesPasado.getFullYear();
-      const mesP = String(mesPasado.getMonth() + 1).padStart(2, '0');
-      const diaP = String(mesPasado.getDate()).padStart(2, '0');
-      const mesPasadoStr = `${anioP}-${mesP}-${diaP}`;
+      const mesPasadoStr = `${mesPasado.getFullYear()}-${String(mesPasado.getMonth() + 1).padStart(2, '0')}-${String(mesPasado.getDate()).padStart(2, '0')}`;
 
       document.getElementById('fechaDesde').value = mesPasadoStr;
       document.getElementById('fechaHasta').value = hoyStr;
-      
-      toggleRangoFechas();
+      document.getElementById('filtroTiempo').value = 'hoy';
+
+      try {
+        const raw = localStorage.getItem(CACHE_KEY_VENTAS);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed.ventas) && parsed.ventas.length > 0) {
+            cacheVentasGlobal = parsed.ventas;
+            aplicarFiltrosYRenderizar();
+          }
+        }
+      } catch (e) {}
+
+      actualizarTodo(false);
     });
 
     function esPagoTarjeta(formaPago) {
@@ -451,10 +590,24 @@
       return p.includes('tarj') || p.includes('transf') || p.includes('debito') || p.includes('credito') || p.includes('pos');
     }
 
-    function aplicarCodigoEscaneado(decodedText) {
+    async function asegurarProductosSucursal(forzar = false) {
+      const clave = sucursalActivaTab === 'todas' ? 'metapan' : sucursalActivaTab;
+      if (!forzar && Array.isArray(cacheProductosPorSucursal[clave])) {
+        cacheProductosSucursal = cacheProductosPorSucursal[clave];
+        return;
+      }
+      const dbActual = obtenerDbSeleccionada();
+      const snapProds = await window.FBTools.getDocs(window.FBTools.collection(dbActual, "productos"));
+      const lista = snapProds.docs.map(d => d.data());
+      cacheProductosPorSucursal[clave] = lista;
+      cacheProductosSucursal = lista;
+    }
+
+    async function aplicarCodigoEscaneado(decodedText) {
       const codigoLimpio = String(decodedText || '').trim();
       if (!codigoLimpio) return;
 
+      await asegurarProductosSucursal(false);
       document.getElementById('gCodigo').value = codigoLimpio;
       const existente = cacheProductosSucursal.find(p => String(p.codigo || '').trim() === codigoLimpio);
 
@@ -481,7 +634,6 @@
 
       modal.style.display = 'flex';
       hint.innerText = "Solicitando cámara trasera...";
-
       await cerrarEscaner(false);
 
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
@@ -492,25 +644,13 @@
 
       reader.innerHTML = `<video id="videoEscanerIos" playsinline autoplay muted style="width:100%; max-height:320px; object-fit:cover; display:block; background:#000;"></video>`;
       const videoEl = document.getElementById('videoEscanerIos');
-
-      const formatosBarras = [
-        'ean_13',
-        'ean_8',
-        'code_128',
-        'code_39',
-        'upc_a',
-        'upc_e'
-      ];
+      const formatosBarras = ['ean_13', 'ean_8', 'code_128', 'code_39', 'upc_a', 'upc_e'];
 
       try {
         try {
           streamCamaraActiva = await navigator.mediaDevices.getUserMedia({
             audio: false,
-            video: {
-              facingMode: { ideal: "environment" },
-              width: { ideal: 1280 },
-              height: { ideal: 720 }
-            }
+            video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 }, height: { ideal: 720 } }
           });
         } catch (eRear) {
           streamCamaraActiva = await navigator.mediaDevices.getUserMedia({
@@ -525,13 +665,9 @@
 
         const tieneDetectorNativo = ('BarcodeDetector' in window);
         let detectorNativo = null;
-
         if (tieneDetectorNativo) {
-          try {
-            detectorNativo = new window.BarcodeDetector({ formats: formatosBarras });
-          } catch (eFmt) {
-            detectorNativo = new window.BarcodeDetector();
-          }
+          try { detectorNativo = new window.BarcodeDetector({ formats: formatosBarras }); }
+          catch (eFmt) { detectorNativo = new window.BarcodeDetector(); }
         }
 
         const canvasTmp = document.createElement('canvas');
@@ -544,7 +680,6 @@
 
         const tickLectura = async () => {
           if (escaneoBloqueado || !streamCamaraActiva) return;
-
           if (videoEl.readyState >= videoEl.HAVE_ENOUGH_DATA && videoEl.videoWidth > 0) {
             try {
               if (detectorNativo) {
@@ -553,7 +688,7 @@
                   escaneoBloqueado = true;
                   const valor = codigos[0].rawValue;
                   await cerrarEscaner(true);
-                  aplicarCodigoEscaneado(valor);
+                  await aplicarCodigoEscaneado(valor);
                   return;
                 }
               } else if (zxingReaderInstancia) {
@@ -569,7 +704,7 @@
                       escaneoBloqueado = true;
                       const valor = resZxing.getText();
                       await cerrarEscaner(true);
-                      aplicarCodigoEscaneado(valor);
+                      await aplicarCodigoEscaneado(valor);
                       return;
                     }
                   } catch (eNoCode) {}
@@ -577,12 +712,10 @@
               }
             } catch (eDetect) {}
           }
-
           loopEscaneoId = requestAnimationFrame(tickLectura);
         };
 
         loopEscaneoId = requestAnimationFrame(tickLectura);
-
       } catch (err) {
         console.error("Error al iniciar stream de cámara:", err);
         alert("No se pudo abrir la cámara en el iPhone: " + (err?.name || "Error") + " - " + (err?.message || err));
@@ -591,56 +724,53 @@
     }
 
     async function cerrarEscaner(ocultarModal = true) {
-      if (loopEscaneoId) {
-        cancelAnimationFrame(loopEscaneoId);
-        loopEscaneoId = null;
-      }
-
+      if (loopEscaneoId) { cancelAnimationFrame(loopEscaneoId); loopEscaneoId = null; }
       if (streamCamaraActiva) {
         streamCamaraActiva.getTracks().forEach(track => track.stop());
         streamCamaraActiva = null;
       }
-
       const videoEl = document.getElementById('videoEscanerIos');
-      if (videoEl) {
-        videoEl.srcObject = null;
-      }
-
+      if (videoEl) videoEl.srcObject = null;
       zxingReaderInstancia = null;
-
-      if (ocultarModal) {
-        document.getElementById('scannerModal').style.display = 'none';
-      }
+      if (ocultarModal) document.getElementById('scannerModal').style.display = 'none';
     }
 
-    function cambiarPantalla(screenId, navId) {
+    async function cambiarPantalla(screenId, navId) {
       document.querySelectorAll('.app-screen').forEach(s => s.classList.remove('active'));
       document.querySelectorAll('.float-btn').forEach(b => b.classList.remove('active'));
-      
+
       document.getElementById(screenId).classList.add('active');
       document.getElementById(navId).classList.add('active');
 
       if (screenId === 'screenReportes') {
-        setTimeout(() => { if (chartBarInstance) chartBarInstance.resize(); if (chartDoughnutInstance) chartDoughnutInstance.resize(); }, 150);
+        setTimeout(() => {
+          if (chartBarInstance) chartBarInstance.resize();
+          if (chartDoughnutInstance) chartDoughnutInstance.resize();
+        }, 120);
+      } else if (screenId === 'screenProductos') {
+        await asegurarProductosSucursal(false);
       }
     }
 
-    function cambiarSucursalTab(suc) {
+    async function cambiarSucursalTab(suc) {
       sucursalActivaTab = suc;
       document.querySelectorAll('.branch-btn').forEach(b => b.classList.remove('active'));
       if (suc === 'todas') document.getElementById('btnSucTodas').classList.add('active');
       if (suc === 'metapan') document.getElementById('btnSucMetapan').classList.add('active');
       if (suc === 'losFuentes') document.getElementById('btnSucLosFuentes').classList.add('active');
       if (suc === 'corinto') document.getElementById('btnSucCorinto').classList.add('active');
-      
-      actualizarTodo();
+
+      aplicarFiltrosYRenderizar();
+
+      if (document.getElementById('screenProductos').classList.contains('active')) {
+        await asegurarProductosSucursal(false);
+      }
     }
 
     function toggleRangoFechas() {
       const filtro = document.getElementById('filtroTiempo').value;
-      const divRango = document.getElementById('divRangoFechas');
-      divRango.style.display = (filtro === 'rango') ? 'flex' : 'none';
-      actualizarTodo();
+      document.getElementById('divRangoFechas').style.display = (filtro === 'rango') ? 'flex' : 'none';
+      aplicarFiltrosYRenderizar();
     }
 
     function obtenerDbSeleccionada() {
@@ -650,7 +780,13 @@
       return window.dbMetapan;
     }
 
-    async function actualizarTodo() {
+    async function actualizarTodo(forzarRed = false) {
+      const ahora = Date.now();
+      if (!forzarRed && ultimaCargaVentasMs > 0 && (ahora - ultimaCargaVentasMs) < TTL_VENTAS_MS) {
+        aplicarFiltrosYRenderizar();
+        return;
+      }
+
       document.getElementById('syncStatus').innerText = "Cargando...";
 
       try {
@@ -660,34 +796,23 @@
           window.FBTools.getDocs(window.FBTools.collection(window.dbCorinto, "ventas")).then(s => s.docs.map(d => ({ ...d.data(), sucursalKey: 'corinto', sucursalNombre: 'Corinto' })))
         ];
 
-        const promesasCierres = [
-          window.FBTools.getDocs(window.FBTools.collection(window.dbMetapan, "cierres_caja")).then(s => s.docs.map(d => ({ ...d.data(), sucursalKey: 'metapan', sucursalNombre: 'Metapán' }))).catch(() => []),
-          window.FBTools.getDocs(window.FBTools.collection(window.dbLosFuentes, "cierres_caja")).then(s => s.docs.map(d => ({ ...d.data(), sucursalKey: 'losFuentes', sucursalNombre: 'Los Fuentes' }))).catch(() => []),
-          window.FBTools.getDocs(window.FBTools.collection(window.dbCorinto, "cierres_caja")).then(s => s.docs.map(d => ({ ...d.data(), sucursalKey: 'corinto', sucursalNombre: 'Corinto' }))).catch(() => [])
-        ];
+        const resultadosVentas = await Promise.allSettled(promesasVentas);
 
-        const [resultadosVentas, resultadosCierres] = await Promise.all([
-          Promise.allSettled(promesasVentas),
-          Promise.allSettled(promesasCierres)
-        ]);
-
-        cacheVentasGlobal = [];
+        const ventasNuevas = [];
         let fallosRed = 0;
         resultadosVentas.forEach(res => {
-          if (res.status === 'fulfilled') cacheVentasGlobal.push(...res.value);
+          if (res.status === 'fulfilled') ventasNuevas.push(...res.value);
           else fallosRed++;
         });
-        cacheVentasGlobal.sort((a, b) => new Date(b.fecha) - new Date(a.fecha));
 
-        cacheCierresGlobal = [];
-        resultadosCierres.forEach(res => {
-          if (res.status === 'fulfilled') cacheCierresGlobal.push(...res.value);
-        });
-        cacheCierresGlobal.sort((a, b) => new Date(b.fecha || b.timestamp) - new Date(a.fecha || a.timestamp));
-
-        const dbActual = obtenerDbSeleccionada();
-        const snapProds = await window.FBTools.getDocs(window.FBTools.collection(dbActual, "productos"));
-        cacheProductosSucursal = snapProds.docs.map(d => d.data());
+        if (ventasNuevas.length > 0 || fallosRed === 0) {
+          ventasNuevas.sort((a, b) => new Date(b.fecha) - new Date(a.fecha));
+          cacheVentasGlobal = ventasNuevas;
+          ultimaCargaVentasMs = Date.now();
+          try {
+            localStorage.setItem(CACHE_KEY_VENTAS, JSON.stringify({ ts: ultimaCargaVentasMs, ventas: ventasNuevas.slice(0, 1500) }));
+          } catch (e) {}
+        }
 
         aplicarFiltrosYRenderizar();
         document.getElementById('syncStatus').innerText = fallosRed > 0 ? `Sincronizado (${fallosRed} offline)` : "Sincronizado";
@@ -703,18 +828,17 @@
       const anioActual = ahoraLocal.getFullYear();
       const mesActual = ahoraLocal.getMonth();
       const diaActual = ahoraLocal.getDate();
-      
       const fechaHoyStr = `${anioActual}-${String(mesActual + 1).padStart(2, '0')}-${String(diaActual).padStart(2, '0')}`;
 
-      let ventasFiltradas = cacheVentasGlobal.filter(v => {
+      const ventasFiltradas = cacheVentasGlobal.filter(v => {
         if (sucursalActivaTab !== 'todas' && v.sucursalKey !== sucursalActivaTab) return false;
         if (!v.fecha) return false;
-        
+
         let fechaVentaStr = String(v.fecha).slice(0, 10);
         if (v.fecha.includes('T')) {
-          let horaUtc = v.fecha.split('T')[1];
+          const horaUtc = v.fecha.split('T')[1];
           if (horaUtc && (horaUtc.startsWith('00:') || horaUtc.startsWith('01:') || horaUtc.startsWith('02:') || horaUtc.startsWith('03:') || horaUtc.startsWith('04:') || horaUtc.startsWith('05:'))) {
-            let dTemp = new Date(fechaVentaStr + "T00:00:00");
+            const dTemp = new Date(fechaVentaStr + "T00:00:00");
             dTemp.setDate(dTemp.getDate() - 1);
             fechaVentaStr = `${dTemp.getFullYear()}-${String(dTemp.getMonth() + 1).padStart(2, '0')}-${String(dTemp.getDate()).padStart(2, '0')}`;
           }
@@ -723,19 +847,19 @@
         if (fechaVentaStr > fechaHoyStr) return false;
 
         if (filtro === 'hoy') return fechaVentaStr === fechaHoyStr;
-        if (filtro === 'semana') { 
-          let fVenta = new Date(fechaVentaStr + "T00:00:00");
-          let h = new Date(anioActual, mesActual, diaActual);
+        if (filtro === 'semana') {
+          const fVenta = new Date(fechaVentaStr + "T00:00:00");
+          const h = new Date(anioActual, mesActual, diaActual);
           h.setDate(h.getDate() - 7);
-          let fHoyDate = new Date(fechaHoyStr + "T23:59:59");
+          const fHoyDate = new Date(fechaHoyStr + "T23:59:59");
           return fVenta >= h && fVenta <= fHoyDate;
         }
         if (filtro === 'mes') {
-          let partes = fechaVentaStr.split('-');
+          const partes = fechaVentaStr.split('-');
           return parseInt(partes[0]) === anioActual && parseInt(partes[1]) === (mesActual + 1);
         }
         if (filtro === 'anio') {
-          let partes = fechaVentaStr.split('-');
+          const partes = fechaVentaStr.split('-');
           return parseInt(partes[0]) === anioActual;
         }
         if (filtro === 'rango') {
@@ -748,10 +872,10 @@
       });
 
       let totalVentas = 0, totalGanancia = 0;
-      ventasFiltradas.forEach(v => {
-        totalVentas += (v.total || 0);
-        totalGanancia += (v.ganancia || 0);
-      });
+      for (let i = 0; i < ventasFiltradas.length; i++) {
+        totalVentas += (ventasFiltradas[i].total || 0);
+        totalGanancia += (ventasFiltradas[i].ganancia || 0);
+      }
 
       document.getElementById('lblTotalVentas').innerText = `$${totalVentas.toFixed(2)}`;
       document.getElementById('lblTotalGanancia').innerText = `$${totalGanancia.toFixed(2)}`;
@@ -762,11 +886,9 @@
       if (sucursalActivaTab === 'losFuentes') labelSuc = "Los Fuentes";
       if (sucursalActivaTab === 'corinto') labelSuc = "Corinto";
       document.getElementById('lblSucursalTopLabel').innerText = labelSuc;
-      document.getElementById('lblSucursalCierresLabel').innerText = labelSuc;
 
       renderGraficasReportes(ventasFiltradas, filtro);
       renderTablaTickets(ventasFiltradas);
-      renderTablaCierresCaja();
       calcularTopProductos(ventasFiltradas);
     }
 
@@ -774,11 +896,8 @@
       let pagoEfectivo = 0, pagoTarjeta = 0;
       ventas.forEach(v => {
         const formaVal = v.metodoPago || v.formaPago;
-        if (esPagoTarjeta(formaVal)) {
-          pagoTarjeta += (v.total || 0);
-        } else {
-          pagoEfectivo += (v.total || 0);
-        }
+        if (esPagoTarjeta(formaVal)) pagoTarjeta += (v.total || 0);
+        else pagoEfectivo += (v.total || 0);
       });
 
       const ctxDoughnut = document.getElementById('doughnutChartPagos').getContext('2d');
@@ -790,22 +909,22 @@
           labels: [`Efectivo ($${pagoEfectivo.toFixed(2)})`, `Tarjeta / Transf. ($${pagoTarjeta.toFixed(2)})`],
           datasets: [{ data: [pagoEfectivo, pagoTarjeta], backgroundColor: ['#10b981', '#1d528d'] }]
         },
-        options: { 
-          responsive: true, 
-          maintainAspectRatio: false, 
-          plugins: { 
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
             legend: { position: 'bottom', labels: { boxWidth: 12, font: { weight: 'bold' } } },
             tooltip: {
               callbacks: {
                 label: function(context) {
-                  let val = context.raw || 0;
-                  let total = context.dataset.data.reduce((a, b) => a + b, 0);
-                  let porcentaje = total > 0 ? ((val / total) * 100).toFixed(1) : 0;
+                  const val = context.raw || 0;
+                  const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                  const porcentaje = total > 0 ? ((val / total) * 100).toFixed(1) : 0;
                   return ` $${val.toFixed(2)} (${porcentaje}%)`;
                 }
               }
             }
-          } 
+          }
         }
       });
 
@@ -867,26 +986,22 @@
           };
         } else {
           tituloGrafica.innerText = `📈 Evolución Diaria — ${sucursalActivaTab.toUpperCase()}`;
-          let diasMap = {};
+          const diasMap = {};
           ventas.forEach(v => {
-            let diaStr = String(v.fecha).slice(0, 10);
+            const diaStr = String(v.fecha).slice(0, 10);
             if (!diasMap[diaStr]) diasMap[diaStr] = { venta: 0, ganancia: 0 };
             diasMap[diaStr].venta += v.total || 0;
             diasMap[diaStr].ganancia += v.ganancia || 0;
           });
 
-          let fechasOrdenadas = Object.keys(diasMap).sort();
-          let labelsDias = fechasOrdenadas.map(f => f.split('-').reverse().join('/'));
-          let dataVentas = fechasOrdenadas.map(f => diasMap[f].venta);
-          let dataGanancias = fechasOrdenadas.map(f => diasMap[f].ganancia);
-
+          const fechasOrdenadas = Object.keys(diasMap).sort();
           barChartConfig = {
             type: 'bar',
             data: {
-              labels: labelsDias,
+              labels: fechasOrdenadas.map(f => f.split('-').reverse().join('/')),
               datasets: [
-                { label: 'Venta Diaria ($)', data: dataVentas, backgroundColor: '#1d528d', borderRadius: 6 },
-                { label: 'Ganancia Diaria ($)', data: dataGanancias, backgroundColor: '#10b981', borderRadius: 6 }
+                { label: 'Venta Diaria ($)', data: fechasOrdenadas.map(f => diasMap[f].venta), backgroundColor: '#1d528d', borderRadius: 6 },
+                { label: 'Ganancia Diaria ($)', data: fechasOrdenadas.map(f => diasMap[f].ganancia), backgroundColor: '#10b981', borderRadius: 6 }
               ]
             },
             options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } }, scales: { y: { beginAtZero: true } } }
@@ -899,16 +1014,18 @@
 
     function renderTablaTickets(ventas) {
       const q = document.getElementById('buscarFolio').value.toLowerCase();
-      const filtradas = ventas.filter(v => (v.folio && v.folio.toLowerCase().includes(q)) || (v.cajero && v.cajero.toLowerCase().includes(q)));
+      ticketsVisibles = ventas
+        .filter(v => (v.folio && v.folio.toLowerCase().includes(q)) || (v.cajero && v.cajero.toLowerCase().includes(q)))
+        .slice(0, 50);
 
       const tbody = document.getElementById('tablaTicketsBody');
-      if (filtradas.length === 0) {
+      if (ticketsVisibles.length === 0) {
         tbody.innerHTML = `<tr><td colspan="4" style="text-align:center;">No hay tickets.</td></tr>`;
         return;
       }
 
-      tbody.innerHTML = filtradas.slice(0, 50).map(v => `
-        <tr onclick='mostrarReciboTicket(${JSON.stringify(v)})' style="cursor: pointer;" onmouseover="this.style.background='#f8fafc'" onmouseout="this.style.background='#fff'">
+      tbody.innerHTML = ticketsVisibles.map((v, idx) => `
+        <tr onclick="mostrarReciboTicketPorIndice(${idx})" style="cursor: pointer;" onmouseover="this.style.background='#f8fafc'" onmouseout="this.style.background='#fff'">
           <td><b>${v.sucursalNombre.substring(0,6)}</b></td>
           <td>${v.folio || 'N/A'}</td>
           <td>${v.cajero || 'Cajero'}</td>
@@ -917,12 +1034,15 @@
       `).join('');
     }
 
-    function mostrarReciboTicket(v) {
+    function mostrarReciboTicketPorIndice(idx) {
+      const v = ticketsVisibles[idx];
+      if (!v) return;
+
       const viewer = document.getElementById('ticketReceiptViewer');
       const itemsList = v.items ? v.items.map(i => `
         <div style="display:flex; justify-content:space-between;">
-          <span>${i.cantidad.toFixed(2)}x ${i.descripcion}</span>
-          <span>$${(i.precio * i.cantidad).toFixed(2)}</span>
+          <span>${Number(i.cantidad || 0).toFixed(2)}x ${i.descripcion}</span>
+          <span>$${((i.precio || 0) * (i.cantidad || 0)).toFixed(2)}</span>
         </div>
       `).join('') : '<i>Sin detalles</i>';
 
@@ -946,45 +1066,42 @@
       `;
     }
 
-    function filtrarTickets() { aplicarFiltrosYRenderizar(); }
+    function filtrarTickets() { renderTablaTickets(obtenerVentasFiltradasActuales()); }
 
-    function renderTablaCierresCaja() {
-      const tbody = document.getElementById('tablaCierresCaja');
-      let cierresFiltrados = cacheCierresGlobal.filter(c => {
-        if (sucursalActivaTab !== 'todas' && c.sucursalKey !== sucursalActivaTab) return false;
+    function obtenerVentasFiltradasActuales() {
+      const filtro = document.getElementById('filtroTiempo').value;
+      const ahoraLocal = new Date();
+      const anioActual = ahoraLocal.getFullYear();
+      const mesActual = ahoraLocal.getMonth();
+      const diaActual = ahoraLocal.getDate();
+      const fechaHoyStr = `${anioActual}-${String(mesActual + 1).padStart(2, '0')}-${String(diaActual).padStart(2, '0')}`;
+
+      return cacheVentasGlobal.filter(v => {
+        if (sucursalActivaTab !== 'todas' && v.sucursalKey !== sucursalActivaTab) return false;
+        if (!v.fecha) return false;
+        const fechaVentaStr = String(v.fecha).slice(0, 10);
+        if (filtro === 'hoy') return fechaVentaStr === fechaHoyStr;
+        if (filtro === 'mes') {
+          const p = fechaVentaStr.split('-');
+          return parseInt(p[0]) === anioActual && parseInt(p[1]) === (mesActual + 1);
+        }
+        if (filtro === 'anio') return parseInt(fechaVentaStr.slice(0, 4)) === anioActual;
+        if (filtro === 'rango') {
+          const dVal = document.getElementById('fechaDesde').value;
+          const hVal = document.getElementById('fechaHasta').value;
+          if (!dVal || !hVal) return true;
+          return fechaVentaStr >= dVal && fechaVentaStr <= hVal;
+        }
         return true;
       });
-
-      if (cierresFiltrados.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;">No hay registros de cierres de caja en esta selección.</td></tr>`;
-        return;
-      }
-
-      tbody.innerHTML = cierresFiltrados.map(c => {
-        let efectivoCaja = parseFloat(c.efectivoReal ?? c.totalEfectivo ?? c.montoEfectivo ?? 0) || 0;
-        let ventaSistema = parseFloat(c.ventasTotales ?? c.totalVentas ?? 0) || 0;
-        let diferencia = efectivoCaja - ventaSistema;
-        let colorDif = diferencia < 0 ? 'var(--danger)' : (diferencia > 0 ? 'var(--success)' : 'var(--text-main)');
-
-        return `
-          <tr>
-            <td><b>${c.sucursalNombre.substring(0,6)}</b></td>
-            <td>${new Date(c.fecha || c.timestamp).toLocaleString()}</td>
-            <td>${c.cajero || c.usuario || 'Cajero'}</td>
-            <td>$${efectivoCaja.toFixed(2)}</td>
-            <td>$${ventaSistema.toFixed(2)}</td>
-            <td style="color: ${colorDif}; font-weight: 700;">$${diferencia.toFixed(2)}</td>
-          </tr>
-        `;
-      }).join('');
     }
 
     function calcularTopProductos(ventas) {
-      let mapProds = {};
+      const mapProds = {};
       ventas.forEach(v => {
         if (v.items && Array.isArray(v.items)) {
           v.items.forEach(i => {
-            let key = i.descripcion || i.codigo;
+            const key = i.descripcion || i.codigo;
             if (!mapProds[key]) mapProds[key] = { desc: i.descripcion, cantidad: 0, totalIngresos: 0 };
             mapProds[key].cantidad += (i.cantidad || 0);
             mapProds[key].totalIngresos += (i.precio * i.cantidad || 0);
@@ -992,7 +1109,7 @@
         }
       });
 
-      let topArr = Object.values(mapProds).sort((a, b) => b.cantidad - a.cantidad).slice(0, 10);
+      const topArr = Object.values(mapProds).sort((a, b) => b.cantidad - a.cantidad).slice(0, 10);
       const tbody = document.getElementById('tablaTopProductos');
 
       if (topArr.length === 0) {
@@ -1013,21 +1130,27 @@
     function buscarCoincidenciasProducto() {
       const q = document.getElementById('inputBuscadorProd').value.toLowerCase().trim();
       const box = document.getElementById('listaSugerencias');
-
       if (!q || q.length < 1) { box.style.display = 'none'; return; }
 
-      const matches = cacheProductosSucursal.filter(p => p.descripcion.toLowerCase().includes(q) || (p.codigo && p.codigo.toLowerCase().includes(q)));
+      const matches = cacheProductosSucursal.filter(p =>
+        (p.descripcion && p.descripcion.toLowerCase().includes(q)) ||
+        (p.codigo && String(p.codigo).toLowerCase().includes(q))
+      ).slice(0, 25);
+
       if (matches.length === 0) { box.style.display = 'none'; return; }
 
       box.style.display = 'block';
       box.innerHTML = matches.map(p => `
-        <div class="sugerencia-item" onclick='seleccionarProductoParaEditar(${JSON.stringify(p)})'>
+        <div class="sugerencia-item" data-code="${encodeURIComponent(p.codigo || '')}" onclick="seleccionarProductoPorCodigo(this.dataset.code)">
           <b>${p.descripcion}</b> — <span style="color:#666;">Cód: ${p.codigo} | Venta: $${p.precio} | Stock: ${p.existencia || 0}</span>
         </div>
       `).join('');
     }
 
-    function seleccionarProductoParaEditar(p) {
+    function seleccionarProductoPorCodigo(encodedCode) {
+      const code = decodeURIComponent(encodedCode || '');
+      const p = cacheProductosSucursal.find(item => String(item.codigo || '') === code);
+      if (!p) return;
       document.getElementById('inputBuscadorProd').value = p.descripcion;
       document.getElementById('gCodigo').value = p.codigo;
       document.getElementById('gDescripcion').value = p.descripcion;
@@ -1049,17 +1172,11 @@
       if (!codigo) return alert("Escribe o escanea un código de barras.");
 
       if (precio <= costo) {
-        if (!confirm("⚠️ ADVERTENCIA: El precio de venta es menor o igual al costo. ¿Deseas guardarlo de todos modos?")) {
-          return;
-        }
+        if (!confirm("⚠️ ADVERTENCIA: El precio de venta es menor o igual al costo. ¿Deseas guardarlo de todos modos?")) return;
       }
 
       const productoData = {
-        codigo: codigo,
-        descripcion: descripcion,
-        costo: costo,
-        precio: precio,
-        existencia: existencia,
+        codigo, descripcion, costo, precio, existencia,
         departamento: "Abarrotes",
         unidad: "UN",
         actualizadoGlobal: new Date().toISOString()
@@ -1079,13 +1196,14 @@
           alert(`¡Éxito! Producto "${descripcion}" sincronizado en las 3 sucursales.`);
         }
 
+        cacheProductosPorSucursal = { metapan: null, losFuentes: null, corinto: null };
         document.getElementById('inputBuscadorProd').value = '';
         document.getElementById('gCodigo').value = '';
         document.getElementById('gDescripcion').value = '';
         document.getElementById('gCosto').value = '';
         document.getElementById('gPrecio').value = '';
         document.getElementById('gExistencia').value = '50';
-        actualizarTodo();
+        await asegurarProductosSucursal(true);
       } catch (err) {
         console.error("Error al guardar producto:", err);
         alert("Hubo un error al guardar el producto en Firestore.");
@@ -1094,3 +1212,4 @@
   </script>
 </body>
 </html>
+```[cite: 2, 3]
